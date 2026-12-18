@@ -2,7 +2,8 @@
   description = "NixOS electron dev environment";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs";
+    mysystem.url = "path:/home/ray/.nixos-dots";
+    nixpkgs.follows = "mysystem/nixpkgs";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
@@ -10,6 +11,7 @@
     self,
     nixpkgs,
     flake-utils,
+    mysystem,
   } @ inputs:
     flake-utils.lib.eachDefaultSystem (
       system: let
@@ -17,7 +19,7 @@
         fhs = pkgs.buildFHSEnv {
           name = "electron-fhs-shell";
           targetPkgs = pkgs:
-            (with pkgs; [
+            with pkgs; [
               alsa-lib
               atkmm
               at-spi2-atk
@@ -36,8 +38,7 @@
               mesa
               nspr
               nss
-              nodePackages.pnpm
-              nodejs_20
+              nodejs_22
               pango
               udev
               libxcrypt-legacy
@@ -45,17 +46,15 @@
               zlib
               vulkan-headers
               vulkan-loader
-            ])
-            ++ (with pkgs.xorg; [
-              libXcomposite
-              libXdamage
-              libXext
-              libXfixes
-              libXrandr
-              libX11
-              xcbutil
+              libxcomposite
+              libxdamage
+              libxext
+              libxfixes
+              libxrandr
+              libx11
+              libxcb-util
               libxcb
-            ]);
+            ];
         };
       in {
         devShells.default = fhs.env;
